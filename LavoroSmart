@@ -1,0 +1,107 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+
+export default function App() {
+  const [step, setStep] = useState("home");
+  const [answers, setAnswers] = useState({});
+  const [result, setResult] = useState(null);
+
+  const questions = [
+    { id: "q1", text: "Preferisci lavorare in team o da solo?", options: ["Team", "Solo"] },
+    { id: "q2", text: "Ti piace lavorare con numeri o creatività?", options: ["Numeri", "Creatività"] },
+    { id: "q3", text: "Preferisci un lavoro stabile o flessibile?", options: ["Stabile", "Flessibile"] },
+  ];
+
+  const handleAnswer = (id, option) => {
+    setAnswers({ ...answers, [id]: option });
+  };
+
+  const calculateResult = () => {
+    if (answers.q2 === "Numeri") {
+      setResult("Contabile, Data Analyst, Consulente finanziario");
+    } else if (answers.q2 === "Creatività") {
+      setResult("Designer, Social Media Manager, Copywriter");
+    } else {
+      setResult("Lavori misti: Project Manager, HR, Consulente");
+    }
+    setStep("result");
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center p-6">
+      {step === "home" && (
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white p-10 rounded-2xl shadow-lg text-center max-w-lg"
+        >
+          <h1 className="text-3xl font-bold mb-4">JobMatch AI</h1>
+          <p className="mb-6">Scopri quale lavoro fa per te grazie all'intelligenza artificiale!</p>
+          <button
+            onClick={() => setStep("quiz")}
+            className="px-6 py-3 bg-blue-600 text-white rounded-xl shadow hover:bg-blue-700"
+          >
+            Inizia il Test
+          </button>
+        </motion.div>
+      )}
+
+      {step === "quiz" && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-xl"
+        >
+          <h2 className="text-2xl font-semibold mb-4">Test di Orientamento</h2>
+          {questions.map((q) => (
+            <div key={q.id} className="mb-6">
+              <p className="mb-2 font-medium">{q.text}</p>
+              <div className="flex gap-4">
+                {q.options.map((opt) => (
+                  <button
+                    key={opt}
+                    onClick={() => handleAnswer(q.id, opt)}
+                    className={`px-4 py-2 rounded-lg border shadow ${
+                      answers[q.id] === opt
+                        ? "bg-blue-600 text-white"
+                        : "bg-gray-100 hover:bg-gray-200"
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          <button
+            onClick={calculateResult}
+            className="mt-4 px-6 py-3 bg-green-600 text-white rounded-xl shadow hover:bg-green-700"
+          >
+            Mostra Risultato
+          </button>
+        </motion.div>
+      )}
+
+      {step === "result" && (
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white p-10 rounded-2xl shadow-lg text-center max-w-lg"
+        >
+          <h2 className="text-2xl font-bold mb-4">Il tuo risultato</h2>
+          <p className="mb-6">Potresti essere adatto a: <b>{result}</b></p>
+
+          <h3 className="text-xl font-semibold mb-2">Versione Pro</h3>
+          <p className="mb-4">Accedi a un'analisi dettagliata del CV e simulazioni di colloqui!</p>
+
+          <button
+            className="px-6 py-3 bg-purple-600 text-white rounded-xl shadow hover:bg-purple-700"
+          >
+            Passa alla versione Pro
+          </button>
+        </motion.div>
+      )}
+    </div>
+  );
+}
